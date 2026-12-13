@@ -1,11 +1,207 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Payment Verification | Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
   <link rel="stylesheet" href="/css/style.css"/>
+  <style>
+    /* ── Payment page specific responsive styles ── */
+    .payment-summary {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .payment-summary .badge {
+      padding: 0.4rem 1rem;
+      font-size: 0.75rem;
+    }
+
+    .payment-filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .payment-filters .filter-btn {
+      border: 1px solid rgba(0,0,0,0.08);
+      background: #fff;
+      border-radius: 9999px;
+      padding: 0.4rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--color-text-secondary, #4a4a6a);
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .payment-filters .filter-btn:hover {
+      border-color: var(--color-gold, #c9a84c);
+      color: var(--color-gold-dim, #8a6e2f);
+    }
+    .payment-filters .filter-btn.active {
+      background: var(--color-gold, #c9a84c);
+      border-color: var(--color-gold, #c9a84c);
+      color: #1a1a2e;
+    }
+
+    /* Desktop table stays as-is */
+    .payments-desktop { display: block; }
+    .payments-mobile  { display: none; }
+
+    /* Mobile / tablet card list */
+    .payment-card {
+      background: #fff;
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 12px;
+      padding: 1rem 1.125rem;
+      margin-bottom: 0.875rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: box-shadow 0.2s ease;
+    }
+    .payment-card:hover {
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    .payment-card.is-crypto {
+      border-left: 3px solid var(--color-gold, #c9a84c);
+      background: linear-gradient(90deg, rgba(201,168,76,0.03), #fff 40%);
+    }
+    .payment-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .payment-card-user {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-width: 0;
+    }
+    .payment-card-user .table-avatar {
+      flex-shrink: 0;
+    }
+    .payment-card-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--color-text-primary, #1a1a2e);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .payment-card-email {
+      font-size: 0.7rem;
+      color: var(--color-text-muted, #8a8aa0);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .payment-card-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem 1rem;
+      margin-bottom: 0.875rem;
+      font-size: 0.78rem;
+    }
+    .payment-card-meta dt {
+      color: var(--color-text-muted, #8a8aa0);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+    .payment-card-meta dd {
+      margin: 0;
+      font-weight: 500;
+      color: var(--color-text-primary, #1a1a2e);
+      word-break: break-word;
+    }
+    .payment-card-meta .amount {
+      font-weight: 700;
+      color: var(--color-gold-dim, #8a6e2f);
+      font-size: 0.95rem;
+    }
+    .payment-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(0,0,0,0.05);
+    }
+    .payment-card-actions .btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      justify-content: center;
+      font-size: 0.75rem;
+      padding: 0.5rem 0.75rem;
+    }
+    .payment-card-tx {
+      margin-top: 0.5rem;
+      font-family: monospace;
+      font-size: 0.65rem;
+      color: var(--color-text-secondary, #4a4a6a);
+      word-break: break-all;
+      background: rgba(0,0,0,0.03);
+      padding: 0.375rem 0.5rem;
+      border-radius: 6px;
+    }
+    .payment-card-tx a {
+      color: var(--color-gold-dim, #8a6e2f);
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: var(--color-text-muted, #8a8aa0);
+    }
+
+    /* Status filter hide */
+    .payment-row.hidden-by-filter,
+    .payment-card.hidden-by-filter {
+      display: none !important;
+    }
+
+    /* Tablet & below: switch to cards */
+    @media (max-width: 992px) {
+      .payments-desktop { display: none; }
+      .payments-mobile  { display: block; }
+    }
+
+    /* Small phones */
+    @media (max-width: 480px) {
+      .payment-card-meta {
+        grid-template-columns: 1fr;
+      }
+      .payment-card-actions .btn {
+        flex: 1 1 100%;
+      }
+      .payment-summary {
+        gap: 0.5rem;
+      }
+      .payment-summary .badge {
+        padding: 0.35rem 0.75rem;
+        font-size: 0.7rem;
+      }
+    }
+
+    /* Ensure table scrolls on medium desktop if needed */
+    @media (min-width: 993px) {
+      .data-table-wrap .overflow-x {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
 </head>
 <body data-authenticated>
 <div class="dashboard-layout">
@@ -14,16 +210,19 @@
   <div class="dashboard-main">
     <div class="dashboard-topbar">
       <div class="topbar-left">
-        <button class="sidebar-toggle" style="width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.04);border:none;cursor:pointer;"><i class="fa-solid fa-bars"></i></button>
+        <button class="sidebar-toggle" aria-label="Toggle sidebar"
+          style="width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.04);border:none;cursor:pointer;">
+          <i class="fa-solid fa-bars"></i>
+        </button>
         <div>
           <div class="page-title-bar">Payment Verification</div>
           <div class="breadcrumb"><span>Admin</span><span class="breadcrumb-sep">/</span><span>Payments</span></div>
         </div>
       </div>
       <div class="topbar-right">
-        <% const pendingCount = payments.filter(p=>p.status==='pending').length; %>
+        <% const pendingCount = payments.filter(p => p.status === 'pending' || p.status === 'under_review').length; %>
         <% if (pendingCount > 0) { %>
-        <span style="background:#fff8e0;color:#8a6000;border:1px solid rgba(201,168,76,0.3);border-radius:9999px;padding:0.25rem 0.875rem;font-size:0.75rem;font-weight:700;">
+        <span style="background:#fff8e0;color:#8a6000;border:1px solid rgba(201,168,76,0.3);border-radius:9999px;padding:0.25rem 0.875rem;font-size:0.75rem;font-weight:700;white-space:nowrap;">
           <%= pendingCount %> Pending Review
         </span>
         <% } %>
@@ -34,194 +233,347 @@
     <div class="dashboard-content">
 
       <!-- Summary badges -->
-      <div style="display:flex;gap:0.75rem;margin-bottom:1.5rem;flex-wrap:wrap;">
-        <span class="badge badge-warning" style="padding:0.4rem 1rem;font-size:0.75rem;">Pending: <%= payments.filter(p=>p.status==='pending').length %></span>
-        <span class="badge badge-success" style="padding:0.4rem 1rem;font-size:0.75rem;">Verified: <%= payments.filter(p=>p.status==='verified').length %></span>
-        <span class="badge badge-danger"  style="padding:0.4rem 1rem;font-size:0.75rem;">Rejected: <%= payments.filter(p=>p.status==='rejected').length %></span>
-        <% const cryptoCount = payments.filter(p=>p.paymentMethod && p.paymentMethod.startsWith('crypto_')).length; %>
+      <div class="payment-summary">
+        <span class="badge badge-warning">Pending: <%= payments.filter(p => p.status === 'pending' || p.status === 'under_review').length %></span>
+        <span class="badge badge-success">Verified: <%= payments.filter(p => p.status === 'verified').length %></span>
+        <span class="badge badge-danger">Rejected: <%= payments.filter(p => p.status === 'rejected').length %></span>
+        <% const cryptoCount = payments.filter(p => p.paymentMethod && p.paymentMethod.startsWith('crypto_')).length; %>
         <% if (cryptoCount > 0) { %>
-        <span style="background:rgba(201,168,76,0.1);color:var(--color-gold-dim);border:1px solid rgba(201,168,76,0.3);border-radius:9999px;padding:0.4rem 1rem;font-size:0.75rem;font-weight:700;">
+        <span style="background:rgba(201,168,76,0.1);color:var(--color-gold-dim,#8a6e2f);border:1px solid rgba(201,168,76,0.3);border-radius:9999px;padding:0.4rem 1rem;font-size:0.75rem;font-weight:700;">
           <i class="fa-solid fa-coins" style="margin-right:4px;"></i>Crypto: <%= cryptoCount %>
         </span>
         <% } %>
+        <span style="background:rgba(0,0,0,0.04);color:var(--color-text-secondary,#4a4a6a);border-radius:9999px;padding:0.4rem 1rem;font-size:0.75rem;font-weight:600;">
+          Total: <%= payments.length %>
+        </span>
       </div>
 
-      <div class="data-table-wrap">
-        <div class="data-table-header">
-          <h3>All Payment Submissions</h3>
-        </div>
-        <div style="overflow-x:auto;">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Guardian</th>
-                <th>School</th>
-                <th>Type</th>
-                <th>Method</th>
-                <th>Amount</th>
-                <th>Reference / TX</th>
-                <th>Submitted</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% payments.forEach(payment => {
-                const isCrypto = payment.paymentMethod && payment.paymentMethod.startsWith('crypto_');
-                const methodLabel = {
-                  wire_transfer: 'Wire Transfer',
-                  bank_transfer: 'Bank Transfer',
-                  western_union: 'Western Union',
-                  paypal: 'PayPal',
-                  crypto_usdt: 'USDT',
-                  crypto_btc: 'Bitcoin',
-                  crypto_eth: 'Ethereum',
-                  other: 'Other',
-                }[payment.paymentMethod] || (payment.paymentMethod || '—');
+      <!-- Status filters -->
+      <div class="payment-filters" role="tablist" aria-label="Filter payments by status">
+        <button type="button" class="filter-btn active" data-filter="all">All</button>
+        <button type="button" class="filter-btn" data-filter="pending">Pending</button>
+        <button type="button" class="filter-btn" data-filter="verified">Verified</button>
+        <button type="button" class="filter-btn" data-filter="rejected">Rejected</button>
+        <button type="button" class="filter-btn" data-filter="crypto">Crypto only</button>
+      </div>
 
-                // Build block explorer link for crypto TX hashes
-                let explorerUrl = null;
-                if (isCrypto && payment.cryptoTxHash) {
-                  if (payment.paymentMethod === 'crypto_usdt' && payment.cryptoNetwork === 'usdt-trc20') {
-                    explorerUrl = `https://tronscan.org/#/transaction/${payment.cryptoTxHash}`;
-                  } else if (payment.paymentMethod === 'crypto_btc') {
-                    explorerUrl = `https://blockstream.info/tx/${payment.cryptoTxHash}`;
-                  } else if (payment.paymentMethod === 'crypto_eth' || payment.paymentMethod === 'crypto_usdt') {
-                    explorerUrl = `https://etherscan.io/tx/${payment.cryptoTxHash}`;
+      <!-- ════════════ DESKTOP TABLE ════════════ -->
+      <div class="payments-desktop">
+        <div class="data-table-wrap">
+          <div class="data-table-header">
+            <h3>All Payment Submissions</h3>
+          </div>
+          <div class="overflow-x" style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Guardian</th>
+                  <th>School</th>
+                  <th>Type</th>
+                  <th>Method</th>
+                  <th>Amount</th>
+                  <th>Reference / TX</th>
+                  <th>Submitted</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (payments.length === 0) { %>
+                <tr>
+                  <td colspan="9" class="empty-state">No payment submissions yet.</td>
+                </tr>
+                <% } %>
+                <% payments.forEach(payment => {
+                  const isCrypto = payment.paymentMethod && payment.paymentMethod.startsWith('crypto_');
+                  const methodLabel = {
+                    wire_transfer: 'Wire Transfer',
+                    bank_transfer: 'Bank Transfer',
+                    western_union: 'Western Union',
+                    paypal: 'PayPal',
+                    crypto_usdt: 'USDT',
+                    crypto_btc: 'Bitcoin',
+                    crypto_eth: 'Ethereum',
+                    other: 'Other',
+                  }[payment.paymentMethod] || (payment.paymentMethod || '—');
+
+                  let explorerUrl = null;
+                  if (isCrypto && payment.cryptoTxHash) {
+                    if (payment.paymentMethod === 'crypto_usdt' && payment.cryptoNetwork === 'usdt-trc20') {
+                      explorerUrl = `https://tronscan.org/#/transaction/${payment.cryptoTxHash}`;
+                    } else if (payment.paymentMethod === 'crypto_btc') {
+                      explorerUrl = `https://blockstream.info/tx/${payment.cryptoTxHash}`;
+                    } else if (payment.paymentMethod === 'crypto_eth' || payment.paymentMethod === 'crypto_usdt') {
+                      explorerUrl = `https://etherscan.io/tx/${payment.cryptoTxHash}`;
+                    }
                   }
-                }
-              %>
-              <tr style="<%= isCrypto ? 'background:rgba(201,168,76,0.02);' : '' %>">
 
-                <!-- Guardian -->
-                <td>
-                  <div class="user-cell">
-                    <div class="table-avatar"><%= (payment.guardian?.firstName||'?')[0] %></div>
-                    <div>
-                      <div class="table-name"><%= payment.guardian?.firstName %> <%= payment.guardian?.lastName %></div>
-                      <div class="table-sub"><%= payment.guardian?.email %></div>
+                  const statusKey = (payment.status === 'under_review') ? 'pending' : payment.status;
+                  const typeLabel = { application_fee: 'Application Fee', acceptance_fee: 'Acceptance Fee', enrollment_deposit: 'Enrollment Deposit' }[payment.paymentType] || payment.paymentType;
+                  const typeBadge = { application_fee: 'gold', acceptance_fee: 'warning', enrollment_deposit: 'info' }[payment.paymentType] || 'info';
+                %>
+                <tr class="payment-row"
+                    data-status="<%= statusKey %>"
+                    data-crypto="<%= isCrypto ? '1' : '0' %>"
+                    style="<%= isCrypto ? 'background:rgba(201,168,76,0.02);' : '' %>">
+
+                  <!-- Guardian -->
+                  <td>
+                    <div class="user-cell">
+                      <div class="table-avatar"><%= (payment.guardian?.firstName || '?')[0] %></div>
+                      <div>
+                        <div class="table-name"><%= payment.guardian?.firstName %> <%= payment.guardian?.lastName %></div>
+                        <div class="table-sub"><%= payment.guardian?.email %></div>
+                      </div>
                     </div>
-                  </div>
-                </td>
+                  </td>
 
-                <!-- School -->
-                <td style="font-size:0.8rem;max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                  <%= payment.offer?.school?.name || payment.application?.school?.name || '—' %>
-                </td>
+                  <!-- School -->
+                  <td style="font-size:0.8rem;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    <%= payment.offer?.school?.name || payment.application?.school?.name || '—' %>
+                  </td>
 
-                <!-- Payment type badge -->
-                <td>
-                  <% const typeLabel = { application_fee: 'Application Fee', acceptance_fee: 'Acceptance Fee', enrollment_deposit: 'Enrollment Deposit' }[payment.paymentType] || payment.paymentType; %>
-                  <% const typeBadge = { application_fee: 'gold', acceptance_fee: 'warning', enrollment_deposit: 'info' }[payment.paymentType] || 'info'; %>
-                  <span class="badge badge-<%= typeBadge %>" style="font-size:10px;">
-                    <%= typeLabel %>
-                  </span>
-                </td>
+                  <!-- Type -->
+                  <td>
+                    <span class="badge badge-<%= typeBadge %>" style="font-size:10px;"><%= typeLabel %></span>
+                  </td>
 
-                <!-- Method -->
-                <td>
-                  <% if (isCrypto) { %>
-                  <div style="display:flex;align-items:center;gap:0.375rem;">
-                    <i class="fa-solid fa-coins" style="color:var(--color-gold);font-size:0.75rem;"></i>
-                    <span style="font-size:0.8rem;font-weight:600;color:var(--color-gold-dim);"><%= methodLabel %></span>
-                  </div>
-                  <% if (payment.cryptoNetwork) { %>
-                  <div style="font-size:0.65rem;color:var(--color-text-muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.05em;"><%= payment.cryptoNetwork %></div>
-                  <% } %>
-                  <% } else { %>
-                  <span style="font-size:0.8rem;text-transform:capitalize;"><%= methodLabel %></span>
-                  <% } %>
-                </td>
+                  <!-- Method -->
+                  <td>
+                    <% if (isCrypto) { %>
+                    <div style="display:flex;align-items:center;gap:0.375rem;">
+                      <i class="fa-solid fa-coins" style="color:var(--color-gold);font-size:0.75rem;"></i>
+                      <span style="font-size:0.8rem;font-weight:600;color:var(--color-gold-dim);"><%= methodLabel %></span>
+                    </div>
+                    <% if (payment.cryptoNetwork) { %>
+                    <div style="font-size:0.65rem;color:var(--color-text-muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.05em;"><%= payment.cryptoNetwork %></div>
+                    <% } %>
+                    <% } else { %>
+                    <span style="font-size:0.8rem;text-transform:capitalize;"><%= methodLabel %></span>
+                    <% } %>
+                  </td>
 
-                <!-- Amount -->
-                <td style="font-weight:700;color:var(--color-gold-dim);">$<%= (payment.amount||0).toLocaleString() %></td>
+                  <!-- Amount -->
+                  <td style="font-weight:700;color:var(--color-gold-dim);">$<%= (payment.amount || 0).toLocaleString() %></td>
 
-                <!-- Reference / TX Hash -->
-                <td style="max-width:180px;">
-                  <% if (isCrypto && payment.cryptoTxHash) { %>
-                  <div style="font-family:monospace;font-size:0.65rem;color:var(--color-text-secondary);word-break:break-all;margin-bottom:4px;">
-                    <%= payment.cryptoTxHash.length > 20 ? payment.cryptoTxHash.substring(0,10) + '…' + payment.cryptoTxHash.slice(-6) : payment.cryptoTxHash %>
-                  </div>
-                  <% if (explorerUrl) { %>
-                  <a href="<%= explorerUrl %>" target="_blank" rel="noopener noreferrer"
-                    style="font-size:0.65rem;font-weight:700;color:var(--color-gold-dim);text-decoration:none;display:inline-flex;align-items:center;gap:3px;">
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Verify on Chain
-                  </a>
-                  <% } %>
-                  <% } else { %>
-                  <span style="font-family:monospace;font-size:0.72rem;color:var(--color-text-muted);"><%= payment.referenceNumber || '—' %></span>
-                  <% } %>
-                </td>
-
-                <!-- Date -->
-                <td style="font-size:0.72rem;color:var(--color-text-muted);white-space:nowrap;">
-                  <%= new Date(payment.submittedAt||payment.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) %>
-                </td>
-
-                <!-- Status badge -->
-                <td>
-                  <span class="badge badge-<%= payment.status==='verified'?'success':payment.status==='rejected'?'danger':'warning' %>">
-                    <%= payment.status %>
-                  </span>
-                </td>
-
-                <!-- Actions -->
-                <td>
-                  <div class="table-actions">
-                    <% if (payment.proofOfPayment?.url) { %>
-                    <a href="<%= payment.proofOfPayment.url %>" target="_blank"
-                      class="btn btn-ghost btn-sm" style="font-size:0.7rem;padding:0.25rem 0.75rem;" title="View Proof">
-                      <i class="fa-solid fa-image"></i>
+                  <!-- Reference / TX -->
+                  <td style="max-width:180px;">
+                    <% if (isCrypto && payment.cryptoTxHash) { %>
+                    <div style="font-family:monospace;font-size:0.65rem;color:var(--color-text-secondary);word-break:break-all;margin-bottom:4px;">
+                      <%= payment.cryptoTxHash.length > 20 ? payment.cryptoTxHash.substring(0,10) + '…' + payment.cryptoTxHash.slice(-6) : payment.cryptoTxHash %>
+                    </div>
+                    <% if (explorerUrl) { %>
+                    <a href="<%= explorerUrl %>" target="_blank" rel="noopener noreferrer"
+                      style="font-size:0.65rem;font-weight:700;color:var(--color-gold-dim);text-decoration:none;display:inline-flex;align-items:center;gap:3px;">
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i> Verify on Chain
                     </a>
                     <% } %>
-                    <% if (payment.status === 'pending' || payment.status === 'under_review') { %>
-                    <button class="btn btn-gold btn-sm" style="font-size:0.7rem;padding:0.25rem 0.875rem;"
-                      data-verify-payment
-                      data-url="/admin/payments/<%= payment._id %>/verify"
-                      data-action="verify">
-                      <i class="fa-solid fa-check"></i> Verify
-                    </button>
-                    <button class="btn btn-danger btn-sm" style="font-size:0.7rem;padding:0.25rem 0.875rem;"
-                      data-verify-payment
-                      data-url="/admin/payments/<%= payment._id %>/verify"
-                      data-action="reject">
-                      <i class="fa-solid fa-xmark"></i> Reject
-                    </button>
+                    <% } else { %>
+                    <span style="font-family:monospace;font-size:0.72rem;color:var(--color-text-muted);"><%= payment.referenceNumber || '—' %></span>
                     <% } %>
-                  </div>
-                  <!-- Crypto TX hash full view (expandable) -->
-                  <% if (isCrypto && payment.cryptoTxHash) { %>
-                  <div style="margin-top:4px;">
-                    <button type="button" onclick="toggleTx(this)"
-                      data-tx="<%= payment.cryptoTxHash %>"
-                      style="font-size:0.65rem;color:var(--color-text-muted);background:none;border:none;cursor:pointer;padding:0;">
-                      Show full TX ▾
-                    </button>
-                    <div class="tx-full" style="display:none;font-family:monospace;font-size:0.65rem;color:var(--color-text-secondary);word-break:break-all;margin-top:4px;padding:4px 6px;background:rgba(0,0,0,0.04);border-radius:4px;">
-                      <%= payment.cryptoTxHash %>
-                    </div>
-                  </div>
-                  <% } %>
-                </td>
+                  </td>
 
-              </tr>
-              <% }) %>
-              <% if (payments.length === 0) { %>
-              <tr><td colspan="9" style="text-align:center;padding:3rem;color:var(--color-text-muted);">No payment submissions yet.</td></tr>
-              <% } %>
-            </tbody>
-          </table>
+                  <!-- Date -->
+                  <td style="font-size:0.72rem;color:var(--color-text-muted);white-space:nowrap;">
+                    <%= new Date(payment.submittedAt || payment.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                  </td>
+
+                  <!-- Status -->
+                  <td>
+                    <span class="badge badge-<%= payment.status === 'verified' ? 'success' : payment.status === 'rejected' ? 'danger' : 'warning' %>">
+                      <%= payment.status %>
+                    </span>
+                  </td>
+
+                  <!-- Actions -->
+                  <td>
+                    <div class="table-actions">
+                      <% if (payment.proofOfPayment?.url) { %>
+                      <a href="<%= payment.proofOfPayment.url %>" target="_blank" rel="noopener"
+                        class="btn btn-ghost btn-sm" style="font-size:0.7rem;padding:0.25rem 0.75rem;" title="View Proof">
+                        <i class="fa-solid fa-image"></i>
+                      </a>
+                      <% } %>
+                      <% if (payment.status === 'pending' || payment.status === 'under_review') { %>
+                      <button class="btn btn-gold btn-sm" style="font-size:0.7rem;padding:0.25rem 0.875rem;"
+                        data-verify-payment
+                        data-url="/admin/payments/<%= payment._id %>/verify"
+                        data-action="verify">
+                        <i class="fa-solid fa-check"></i> Verify
+                      </button>
+                      <button class="btn btn-danger btn-sm" style="font-size:0.7rem;padding:0.25rem 0.875rem;"
+                        data-verify-payment
+                        data-url="/admin/payments/<%= payment._id %>/verify"
+                        data-action="reject">
+                        <i class="fa-solid fa-xmark"></i> Reject
+                      </button>
+                      <% } %>
+                    </div>
+                    <% if (isCrypto && payment.cryptoTxHash) { %>
+                    <div style="margin-top:4px;">
+                      <button type="button" onclick="toggleTx(this)"
+                        data-tx="<%= payment.cryptoTxHash %>"
+                        style="font-size:0.65rem;color:var(--color-text-muted);background:none;border:none;cursor:pointer;padding:0;">
+                        Show full TX ▾
+                      </button>
+                      <div class="tx-full" style="display:none;font-family:monospace;font-size:0.65rem;color:var(--color-text-secondary);word-break:break-all;margin-top:4px;padding:4px 6px;background:rgba(0,0,0,0.04);border-radius:4px;">
+                        <%= payment.cryptoTxHash %>
+                      </div>
+                    </div>
+                    <% } %>
+                  </td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
+
+      <!-- ════════════ MOBILE / TABLET CARDS ════════════ -->
+      <div class="payments-mobile">
+        <% if (payments.length === 0) { %>
+        <div class="empty-state">No payment submissions yet.</div>
+        <% } else { %>
+        <% payments.forEach(payment => {
+          const isCrypto = payment.paymentMethod && payment.paymentMethod.startsWith('crypto_');
+          const methodLabel = {
+            wire_transfer: 'Wire Transfer',
+            bank_transfer: 'Bank Transfer',
+            western_union: 'Western Union',
+            paypal: 'PayPal',
+            crypto_usdt: 'USDT',
+            crypto_btc: 'Bitcoin',
+            crypto_eth: 'Ethereum',
+            other: 'Other',
+          }[payment.paymentMethod] || (payment.paymentMethod || '—');
+
+          let explorerUrl = null;
+          if (isCrypto && payment.cryptoTxHash) {
+            if (payment.paymentMethod === 'crypto_usdt' && payment.cryptoNetwork === 'usdt-trc20') {
+              explorerUrl = `https://tronscan.org/#/transaction/${payment.cryptoTxHash}`;
+            } else if (payment.paymentMethod === 'crypto_btc') {
+              explorerUrl = `https://blockstream.info/tx/${payment.cryptoTxHash}`;
+            } else if (payment.paymentMethod === 'crypto_eth' || payment.paymentMethod === 'crypto_usdt') {
+              explorerUrl = `https://etherscan.io/tx/${payment.cryptoTxHash}`;
+            }
+          }
+
+          const statusKey = (payment.status === 'under_review') ? 'pending' : payment.status;
+          const typeLabel = { application_fee: 'Application Fee', acceptance_fee: 'Acceptance Fee', enrollment_deposit: 'Enrollment Deposit' }[payment.paymentType] || payment.paymentType;
+          const typeBadge = { application_fee: 'gold', acceptance_fee: 'warning', enrollment_deposit: 'info' }[payment.paymentType] || 'info';
+          const schoolName = payment.offer?.school?.name || payment.application?.school?.name || '—';
+        %>
+        <article class="payment-card <%= isCrypto ? 'is-crypto' : '' %>"
+                 data-status="<%= statusKey %>"
+                 data-crypto="<%= isCrypto ? '1' : '0' %>">
+
+          <div class="payment-card-top">
+            <div class="payment-card-user">
+              <div class="table-avatar"><%= (payment.guardian?.firstName || '?')[0] %></div>
+              <div style="min-width:0;">
+                <div class="payment-card-name"><%= payment.guardian?.firstName %> <%= payment.guardian?.lastName %></div>
+                <div class="payment-card-email"><%= payment.guardian?.email %></div>
+              </div>
+            </div>
+            <span class="badge badge-<%= payment.status === 'verified' ? 'success' : payment.status === 'rejected' ? 'danger' : 'warning' %>">
+              <%= payment.status %>
+            </span>
+          </div>
+
+          <dl class="payment-card-meta">
+            <div>
+              <dt>School</dt>
+              <dd><%= schoolName %></dd>
+            </div>
+            <div>
+              <dt>Type</dt>
+              <dd><span class="badge badge-<%= typeBadge %>" style="font-size:10px;"><%= typeLabel %></span></dd>
+            </div>
+            <div>
+              <dt>Method</dt>
+              <dd>
+                <% if (isCrypto) { %>
+                  <i class="fa-solid fa-coins" style="color:var(--color-gold);font-size:0.7rem;margin-right:2px;"></i>
+                  <%= methodLabel %><% if (payment.cryptoNetwork) { %> · <%= payment.cryptoNetwork %><% } %>
+                <% } else { %>
+                  <%= methodLabel %>
+                <% } %>
+              </dd>
+            </div>
+            <div>
+              <dt>Amount</dt>
+              <dd class="amount">$<%= (payment.amount || 0).toLocaleString() %></dd>
+            </div>
+            <div>
+              <dt>Submitted</dt>
+              <dd><%= new Date(payment.submittedAt || payment.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></dd>
+            </div>
+            <div>
+              <dt>Reference</dt>
+              <dd style="font-family:monospace;font-size:0.72rem;">
+                <% if (isCrypto && payment.cryptoTxHash) { %>
+                  <%= payment.cryptoTxHash.length > 16 ? payment.cryptoTxHash.substring(0,8) + '…' + payment.cryptoTxHash.slice(-6) : payment.cryptoTxHash %>
+                <% } else { %>
+                  <%= payment.referenceNumber || '—' %>
+                <% } %>
+              </dd>
+            </div>
+          </dl>
+
+          <% if (isCrypto && payment.cryptoTxHash) { %>
+          <div class="payment-card-tx">
+            <div><%= payment.cryptoTxHash %></div>
+            <% if (explorerUrl) { %>
+            <a href="<%= explorerUrl %>" target="_blank" rel="noopener noreferrer">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Verify on Chain
+            </a>
+            <% } %>
+          </div>
+          <% } %>
+
+          <div class="payment-card-actions">
+            <% if (payment.proofOfPayment?.url) { %>
+            <a href="<%= payment.proofOfPayment.url %>" target="_blank" rel="noopener"
+              class="btn btn-ghost btn-sm">
+              <i class="fa-solid fa-image"></i> Proof
+            </a>
+            <% } %>
+            <% if (payment.status === 'pending' || payment.status === 'under_review') { %>
+            <button class="btn btn-gold btn-sm"
+              data-verify-payment
+              data-url="/admin/payments/<%= payment._id %>/verify"
+              data-action="verify">
+              <i class="fa-solid fa-check"></i> Verify
+            </button>
+            <button class="btn btn-danger btn-sm"
+              data-verify-payment
+              data-url="/admin/payments/<%= payment._id %>/verify"
+              data-action="reject">
+              <i class="fa-solid fa-xmark"></i> Reject
+            </button>
+            <% } else if (payment.rejectionReason) { %>
+            <span style="font-size:0.72rem;color:var(--color-text-muted);width:100%;">
+              Reason: <%= payment.rejectionReason %>
+            </span>
+            <% } %>
+          </div>
+        </article>
+        <% }) %>
+        <% } %>
+      </div>
+
     </div>
   </div>
 </div>
 
 <div id="toast-container"></div>
 <style>
-  #toast-container{position:fixed;bottom:2rem;right:2rem;z-index:9999;display:flex;flex-direction:column;gap:.75rem;}
-  .toast{display:flex;align-items:center;gap:.75rem;padding:.875rem 1.25rem;border-radius:10px;background:#fff;box-shadow:0 8px 32px rgba(0,0,0,.2);font-size:.875rem;font-weight:500;min-width:280px;max-width:400px;transform:translateX(120%);transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .4s ease;opacity:0;color:#1a1a2e;}
-  .toast.show{transform:translateX(0);opacity:1;}
+  #toast-container{position:fixed;bottom:2rem;right:1rem;left:1rem;z-index:9999;display:flex;flex-direction:column;gap:.75rem;pointer-events:none;}
+  @media (min-width:480px){#toast-container{left:auto;right:2rem;}}
+  .toast{display:flex;align-items:center;gap:.75rem;padding:.875rem 1.25rem;border-radius:10px;background:#fff;box-shadow:0 8px 32px rgba(0,0,0,.2);font-size:.875rem;font-weight:500;min-width:0;max-width:100%;transform:translateY(120%);transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .4s ease;opacity:0;color:#1a1a2e;pointer-events:auto;}
+  @media (min-width:480px){.toast{min-width:280px;max-width:400px;transform:translateX(120%);}}
+  .toast.show{transform:translate(0);opacity:1;}
 </style>
 <script src="/js/main.js"></script>
 <script>
@@ -231,6 +583,26 @@ function toggleTx(btn) {
   box.style.display = shown ? 'none' : 'block';
   btn.textContent = shown ? 'Show full TX ▾' : 'Hide TX ▴';
 }
+
+// Status / crypto filters (works for both table rows and mobile cards)
+document.querySelectorAll('.payment-filters .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.payment-filters .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+
+    document.querySelectorAll('.payment-row, .payment-card').forEach(el => {
+      const status = el.dataset.status;
+      const isCrypto = el.dataset.crypto === '1';
+      let show = true;
+      if (filter === 'pending') show = status === 'pending';
+      else if (filter === 'verified') show = status === 'verified';
+      else if (filter === 'rejected') show = status === 'rejected';
+      else if (filter === 'crypto') show = isCrypto;
+      el.classList.toggle('hidden-by-filter', !show);
+    });
+  });
+});
 </script>
 </body>
 </html>
